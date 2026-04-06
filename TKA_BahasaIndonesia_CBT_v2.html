@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT TKA Bahasa Indonesia SMP</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0d1b3e; --navy2:#162552; --emerald:#059669; --emerald2:#10b981;
+    --amber:#d97706; --amber2:#f59e0b; --red:#ef4444; --blue:#2563eb;
+    --bg:#f0fdf4; --card:#fff; --text:#1e293b; --muted:#64748b;
+    --border:#e2e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#064e3b 0%,#065f46 60%,#047857 100%);color:white;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(6,78,59,.4);}
+  .header-inner{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .header-badge{background:var(--amber2);color:#1a1a1a;font-weight:800;font-size:11px;padding:3px 10px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;}
+  .header h1{font-size:16px;font-weight:700;flex:1;}
+  .header h1 span{color:var(--amber2);}
+  #timer{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:8px;color:#fff;letter-spacing:1px;border:1px solid rgba(255,255,255,.2);transition:background .3s;}
+  #timer.urgent{background:rgba(239,68,68,.4);animation:pulse .8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+  .progress-wrap{background:#064e3b;padding:0 20px 10px;}
+  .progress-inner{max-width:960px;margin:0 auto;}
+  .progress-info{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:5px;}
+  .progress-bar{height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--amber2));border-radius:99px;transition:width .4s ease;}
+
+  /* MAIN */
+  .main{max-width:960px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:1fr;gap:20px;}
+
+  /* NAVIGATOR */
+  .nav-card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+  .nav-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+  .nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;}
+  .nav-btn{aspect-ratio:1;border:2px solid var(--border);background:white;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+  .nav-btn:hover{border-color:var(--emerald2);color:var(--emerald);}
+  .nav-btn.answered{background:var(--navy);border-color:var(--navy);color:white;}
+  .nav-btn.active{background:var(--emerald);border-color:var(--emerald);color:white;transform:scale(1.12);}
+  .nav-btn.pgk{border-style:dashed;}
+  .nav-btn.bs-type{border-radius:50%;}
+  .legend{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+  .legend-dot{width:12px;height:12px;border-radius:3px;border:2px solid;}
+
+  /* SOAL CARD */
+  .soal-card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:0 2px 16px rgba(0,0,0,.07);animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .soal-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .soal-num{background:var(--navy);color:white;font-size:13px;font-weight:800;padding:4px 14px;border-radius:8px;}
+  .tipe-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;}
+  .tipe-pg{background:#dbeafe;color:#1d4ed8;}
+  .tipe-pgk{background:#fef3c7;color:#b45309;}
+  .tipe-bs{background:#d1fae5;color:#065f46;}
+
+  /* TEKS BACAAN */
+  .teks-box{background:#f8fff8;border:1px solid #bbf7d0;border-radius:10px;padding:16px 18px;margin-bottom:16px;font-size:13.5px;line-height:1.8;color:var(--text);}
+  .teks-label{font-size:10px;font-weight:700;color:var(--emerald);letter-spacing:.5px;text-transform:uppercase;background:#dcfce7;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;}
+
+  .instruksi{font-size:12.5px;color:#dc2626;font-weight:600;font-style:italic;margin-bottom:12px;padding:6px 12px;background:#fff1f2;border-radius:6px;border:1px solid #fecdd3;}
+  .pertanyaan{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px;line-height:1.6;}
+
+  /* OPTIONS */
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option-btn{display:flex;align-items:flex-start;gap:12px;padding:11px 15px;border:2px solid var(--border);border-radius:10px;background:white;cursor:pointer;font-family:inherit;font-size:13.5px;text-align:left;transition:all .18s;color:var(--text);line-height:1.5;}
+  .option-btn:hover:not(.disabled){border-color:var(--emerald2);background:#f0fdf4;}
+  .opt-label{min-width:28px;height:28px;background:var(--bg);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--navy);flex-shrink:0;}
+  .option-btn.selected{border-color:var(--emerald);background:#f0fdf4;}
+  .option-btn.selected .opt-label{background:var(--emerald);color:white;}
+  .option-btn.correct{border-color:var(--emerald2);background:#dcfce7;}
+  .option-btn.correct .opt-label{background:var(--emerald2);color:white;}
+  .option-btn.wrong{border-color:var(--red);background:#fee2e2;}
+  .option-btn.wrong .opt-label{background:var(--red);color:white;}
+  .option-btn.disabled{cursor:default;}
+  .option-btn.pgk-opt.selected .opt-label{background:var(--amber2);border-color:var(--amber2);color:#1a1a1a;}
+
+  /* BS TABLE */
+  .bs-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;}
+  .bs-table th{background:var(--navy);color:white;padding:9px 12px;font-size:11.5px;text-align:left;}
+  .bs-table th:last-child,.bs-table th:nth-last-child(2){text-align:center;width:80px;}
+  .bs-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .bs-table tr:nth-child(even) td{background:#f8fff8;}
+  .bs-label{width:32px;font-weight:700;color:var(--navy);}
+  .bs-radio{display:flex;align-items:center;justify-content:center;}
+  .bs-radio input[type=radio]{display:none;}
+  .bs-radio label{width:30px;height:30px;border:2px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .18s;background:white;}
+  .bs-radio label:hover{border-color:var(--emerald);}
+  .bs-radio.benar input:checked+label{border-color:var(--emerald);background:var(--emerald);color:white;}
+  .bs-radio.salah input:checked+label{border-color:var(--red);background:var(--red);color:white;}
+
+  /* PEMBAHASAN */
+  .pembahasan{margin-top:18px;border-top:2px dashed var(--border);padding-top:16px;display:none;animation:fadeIn .3s ease;}
+  .pembahasan.show{display:block;}
+  .pemb-header{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+  .step{font-size:13px;color:var(--text);margin-bottom:5px;padding-left:18px;position:relative;line-height:1.6;}
+  .step::before{content:"→";position:absolute;left:0;color:var(--emerald);font-weight:700;}
+  .jawaban-final{margin-top:10px;padding:10px 14px;background:#dcfce7;border-radius:8px;font-weight:700;font-size:13.5px;color:#065f46;border:1px solid #86efac;}
+  .bs-pemb-row{border-bottom:1px solid var(--border);padding:7px 0;font-size:13px;}
+  .bs-pemb-label{font-weight:700;color:var(--navy);margin-right:6px;}
+  .bs-pemb-jawaban{display:inline-block;padding:1px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-right:6px;}
+  .bs-pemb-jawaban.benar{background:#dcfce7;color:#065f46;}
+  .bs-pemb-jawaban.salah{background:#fee2e2;color:#991b1b;}
+
+  /* ACTIONS */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+  .btn{padding:11px 22px;border-radius:10px;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:7px;}
+  .btn-primary{background:var(--emerald);color:white;}
+  .btn-primary:hover{background:#047857;transform:translateY(-1px);}
+  .btn-outline{background:white;color:var(--navy);border:2px solid var(--border);}
+  .btn-outline:hover{border-color:var(--emerald);color:var(--emerald);}
+  .btn-accent{background:var(--amber2);color:#1a1a1a;}
+  .btn-accent:hover{background:var(--amber);}
+  .btn:disabled{opacity:.4;cursor:default;transform:none!important;}
+
+  /* RESULT */
+  #result-screen{display:none;background:var(--card);border-radius:var(--radius);padding:40px 28px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.1);animation:fadeIn .4s ease;}
+  .result-emoji{font-size:64px;margin-bottom:12px;}
+  .result-title{font-size:28px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+  .result-sub{font-size:15px;color:var(--muted);margin-bottom:24px;}
+  .score-big{font-size:72px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--emerald);line-height:1;margin-bottom:8px;}
+  .score-label{font-size:13px;color:var(--muted);margin-bottom:24px;}
+  .predikat{display:inline-block;padding:6px 20px;border-radius:20px;font-weight:700;font-size:14px;margin-bottom:24px;}
+
+  /* DONUT CHART */
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;margin:20px 0 24px;}
+  .donut-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;}
+  .donut-svg-wrap{position:relative;width:180px;height:180px;}
+  .donut-svg-wrap svg{transform:rotate(-90deg);}
+  .donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+  .donut-center-pct{font-size:26px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--navy);}
+  .donut-center-lbl{font-size:10px;color:var(--muted);font-weight:600;}
+  .donut-legend{display:flex;gap:20px;margin-top:16px;flex-wrap:wrap;justify-content:center;}
+  .donut-legend-item{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;}
+  .donut-legend-dot{width:14px;height:14px;border-radius:3px;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .stat-box{padding:16px 10px;border-radius:12px;border:2px solid var(--border);}
+  .stat-box.correct-box{border-color:var(--emerald2);background:#dcfce7;}
+  .stat-box.wrong-box{border-color:var(--red);background:#fee2e2;}
+  .stat-box.skip-box{border-color:var(--border);background:#f8faff;}
+  .stat-num{font-size:28px;font-weight:800;}
+  .stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+  .correct-box .stat-num{color:var(--emerald);}
+  .wrong-box .stat-num{color:var(--red);}
+
+  /* REVIEW */
+  #review-section{display:none;margin-top:24px;}
+  .review-item{background:var(--card);border-radius:12px;padding:20px;margin-bottom:14px;border-left:4px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.05);}
+  .review-item.correct{border-left-color:var(--emerald);}
+  .review-item.wrong{border-left-color:var(--red);}
+
+  @media(max-width:600px){.soal-card{padding:18px;}.score-big{font-size:52px;}.donut-svg-wrap{width:150px;height:150px;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <span class="header-badge">TKA</span>
+    <h1>Latihan Soal <span>Bahasa Indonesia SMP</span></h1>
+    <div id="timer">75:00</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-inner">
+      <div class="progress-info">
+        <span id="progress-text">Soal 1 dari 30</span>
+        <span id="answered-count">0 dijawab</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:3.3%"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="nav-card">
+    <div class="nav-title">Navigator Soal</div>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#0d1b3e;border-color:#0d1b3e"></div>Dijawab</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#059669;border-color:#059669"></div>Aktif</div>
+      <div class="legend-item"><div class="legend-dot" style="border-color:#94a3b8;border-style:dashed"></div>PG Kompleks</div>
+      <div class="legend-item"><div class="legend-dot" style="border-color:#94a3b8;border-radius:50%"></div>Benar/Salah</div>
+    </div>
+  </div>
+
+  <div id="soal-area">
+    <div class="soal-card" id="soal-card"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+
+  <div id="result-screen"></div>
+  <div id="review-section"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// TEKS BACAAN
+// ═══════════════════════════════════════════════════════
+const teksData = {
+  teks1: {
+    label: "Teks Bacaan untuk Soal No. 1–3",
+    isi: `<div class="teks-label">Teks Informasi – Keajaiban Otak Manusia</div>
+<b>Otak: Komputer Paling Canggih di Dunia</b><br>
+Otak manusia adalah organ paling kompleks yang pernah ada. Beratnya hanya sekitar 1,4 kilogram, namun mampu memproses sekitar 70.000 pikiran setiap hari. Otak terdiri dari sekitar 86 miliar neuron yang saling terhubung melalui jaringan sinapsis yang sangat rumit.<br><br>
+Otak memiliki tiga bagian utama: otak besar (serebrum), otak kecil (serebelum), dan batang otak. Otak besar bertanggung jawab atas pikiran sadar, bahasa, memori, dan pengambilan keputusan. Otak kecil mengatur keseimbangan dan koordinasi gerak. Sementara batang otak mengontrol fungsi vital seperti pernapasan dan detak jantung.<br><br>
+Yang menakjubkan, otak manusia terus berkembang hingga usia 25 tahun. Setiap kali seseorang belajar hal baru, neuron-neuron di otak membentuk koneksi baru. Inilah yang disebut neuroplastisitas. Semakin sering otak digunakan untuk berpikir dan berlatih, semakin kuat koneksi antarneuron terbentuk.<br><br>
+Penelitian menunjukkan bahwa tidur yang cukup, olahraga teratur, dan pola makan sehat sangat berpengaruh pada kinerja otak. Kekurangan tidur dapat menurunkan kemampuan konsentrasi hingga 40%. Sebaliknya, aktivitas fisik terbukti meningkatkan produksi hormon yang mendukung pertumbuhan sel otak baru.<br><br>
+<i>Sumber: Jurnal Neurosains Pendidikan, 2023</i>`
+  },
+  teks2: {
+    label: "Teks Bacaan untuk Soal No. 4–6",
+    isi: `<div class="teks-label">Puisi – Ibu di Pagi Hari</div>
+<div style="text-align:center;font-style:italic;line-height:2.2;font-size:13.5px">
+<b>Ibu di Pagi Hari</b><br><br>
+Sebelum ayam berkokok<br>
+tanganmu sudah merajut asap dapur<br>
+menganyam aroma nasi<br>
+menjadi doa yang mengepul pelan<br><br>
+Kau tidak pernah bertanya<br>
+apakah lelahmu dilihat orang<br>
+sebab cintamu bukan untuk dinilai<br>
+melainkan untuk dihidupi<br><br>
+Di tengah riuh anak-anak<br>
+kau adalah mata air<br>
+yang tidak pernah kering<br>
+meski musim kemarau datang berulang<br><br>
+Ibu,<br>
+aku baru tahu hari ini<br>
+betapa beratnya diam yang kau tanggung<br>
+untuk menjaga senyum kami tetap ringan<br><br>
+<small>(Karya: Putri Wulandari)</small>
+</div>`
+  },
+  teks3: {
+    label: "Teks Bacaan untuk Soal No. 7–9",
+    isi: `<div class="teks-label">Teks 1 – Berita Online</div>
+<b>Perpustakaan Desa Ini Sulap Anak-anak Jadi Kutu Buku</b><br>
+Sebuah perpustakaan desa di Kabupaten Flores Timur berhasil mengubah kebiasaan anak-anak yang semula lebih suka bermain gawai menjadi gemar membaca. Perpustakaan Cendekia, demikian namanya, didirikan oleh seorang guru muda bernama Pak Arman pada 2019. Koleksinya kini mencapai lebih dari 2.000 buku yang dikumpulkan dari donasi seluruh Indonesia.<br><br>
+"Kami tidak punya anggaran besar. Tapi semangat anak-anak adalah modal utama kami," kata Pak Arman. Setiap hari setelah pulang sekolah, perpustakaan itu selalu penuh. Bahkan pada akhir pekan, antrean peminjaman buku bisa mencapai 30 anak.<br><br>
+<div class="teks-label">Teks 2 – Artikel Opini</div>
+<b>Minat Baca Anak Indonesia Masih Mengkhawatirkan</b><br>
+Data terbaru dari PISA 2022 menempatkan kemampuan literasi membaca pelajar Indonesia di peringkat ke-70 dari 81 negara. Angka ini memprihatinkan. Rata-rata anak Indonesia hanya membaca satu buku per tahun, jauh di bawah anak-anak di negara-negara Skandinavia yang membaca 40 hingga 60 buku per tahun.<br><br>
+Masalah ini bukan semata-mata soal fasilitas. Di banyak daerah, perpustakaan memang minim. Namun akar masalahnya lebih dalam: budaya membaca belum terbentuk dalam keluarga. Orang tua yang tidak terbiasa membaca sulit menularkan kebiasaan itu kepada anak-anaknya.`
+  },
+  teks4: {
+    label: "Teks Bacaan untuk Soal No. 10–12",
+    isi: `<div class="teks-label">Teks Prosedur – Cara Membuat Pupuk Kompos dari Sampah Dapur</div>
+<b>Mengubah Sampah Menjadi Emas Hijau</b><br>
+Pupuk kompos adalah hasil penguraian bahan organik seperti sisa makanan, daun kering, dan limbah dapur lainnya. Pupuk ini ramah lingkungan, murah, dan sangat bermanfaat untuk kesuburan tanah. Berikut langkah-langkah membuatnya di rumah.<br><br>
+<b>Bahan yang dibutuhkan:</b><br>
+• Sisa sayuran dan buah (bukan daging atau susu)<br>
+• Daun kering<br>
+• Tanah kebun secukupnya<br>
+• Wadah/ember berlubang atau kotak kayu<br>
+• Air secukupnya<br><br>
+<b>Langkah-langkah:</b><br>
+1. Pisahkan sampah organik dari sampah anorganik.<br>
+2. Masukkan lapisan daun kering di dasar wadah setebal 5 cm.<br>
+3. Tambahkan lapisan sisa sayuran dan buah. Hindari memasukkan daging, susu, atau makanan berminyak karena dapat menimbulkan bau tidak sedap dan mengundang lalat.<br>
+4. Taburkan tanah tipis di atasnya, lalu siram sedikit air agar lembap.<br>
+5. Ulangi lapisan tersebut secara bergantian hingga wadah penuh.<br>
+6. Tutup wadah dan simpan di tempat teduh. Aduk campuran setiap 3 hari sekali untuk mempercepat penguraian.<br>
+7. Setelah 4–6 minggu, kompos siap digunakan. Tanda kompos matang: berwarna cokelat kehitaman, tidak berbau, dan teksturnya seperti tanah.<br><br>
+<i>Sumber: Kementerian Lingkungan Hidup dan Kehutanan</i>`
+  },
+  teks5: {
+    label: "Teks Bacaan untuk Soal No. 13–15",
+    isi: `<div class="teks-label">Teks Fiksi – Cerpen: Sepeda Tua Ayah</div>
+Setiap pagi, Ayah berangkat kerja dengan sepeda tuanya yang catnya sudah mengelupas di sana-sini. Meski teman-teman sekantornya sudah datang dengan motor atau bahkan mobil, Ayah tidak pernah tampak malu.<br><br>
+"Ayah tidak malu naik sepeda tua?" tanya Dika suatu sore.<br><br>
+Ayah tertawa kecil. Ia meletakkan korannya dan menatap Dika. "Kamu tahu kenapa Ayah masih naik sepeda ini?"<br><br>
+Dika menggeleng.<br><br>
+"Sepeda ini yang mengantar Ayah kerja pertama kali. Yang mengantar Ayah saat melamar ibumu. Yang Ayah kayuh puluhan kilometer saat kamu sakit keras dan kami tidak punya uang untuk bensin." Mata Ayah menerawang sejenak. "Bagi Ayah, ini bukan sekadar besi tua. Ini saksi perjalanan hidup kita."<br><br>
+Dika terdiam. Ia memandang sepeda yang bersandar di teras itu dengan cara yang berbeda. Setelah hari itu, setiap kali teman-temannya mengejek sepeda ayahnya, Dika hanya tersenyum.<br><br>
+"Kalian tahu," katanya pelan, "tidak semua yang tampak tua itu tidak berharga."`
+  },
+  teks6: {
+    label: "Teks Bacaan untuk Soal No. 16–18",
+    isi: `<div class="teks-label">Teks Laporan Observasi – Lebah Madu: Makhluk Kecil Berjasa Besar</div>
+Lebah madu (Apis mellifera) adalah serangga sosial yang hidup dalam koloni besar. Satu koloni lebah bisa terdiri dari 20.000 hingga 80.000 individu yang terbagi dalam tiga kelompok: ratu lebah, lebah pekerja, dan lebah jantan. Masing-masing kelompok memiliki peran yang sangat spesifik dalam menjaga kelangsungan koloni.<br><br>
+Lebah pekerja adalah tulang punggung koloni. Mereka bertugas mencari nektar, memproduksi madu, menjaga sarang, dan merawat larva. Seekor lebah pekerja mengunjungi 50–100 bunga dalam sekali perjalanan. Dalam seumur hidupnya yang hanya 6 minggu, seekor lebah pekerja hanya menghasilkan 1/12 sendok teh madu.<br><br>
+Peran lebah terhadap lingkungan jauh lebih besar dari sekadar madu. Lebah adalah penyerbuk utama bagi sekitar 70% tanaman pangan dunia. Tanpa lebah, produksi buah, sayur, dan biji-bijian akan anjlok drastis. Ilmuwan memperkirakan bahwa kepunahan lebah dapat mengancam ketahanan pangan global.<br><br>
+Sayangnya, populasi lebah di seluruh dunia terus menurun akibat penggunaan pestisida berlebihan, hilangnya habitat, dan perubahan iklim. Berbagai negara kini mulai mengeluarkan kebijakan perlindungan lebah, termasuk larangan penggunaan pestisida tertentu di area pertanian.<br><br>
+<i>Sumber: Jurnal Ekologi Pertanian Indonesia, 2022</i>`
+  },
+  teks7: {
+    label: "Teks Bacaan untuk Soal No. 19–21",
+    isi: `<div class="teks-label">Teks Fiksi – Cerpen: Cahaya di Balik Awan</div>
+Namanya Sinta. Sejak kecil, ia bermimpi menjadi pelukis. Namun di kelas sembilan, guru seninya berkata, "Gambarmu teknis, tapi tidak punya jiwa."<br><br>
+Kata-kata itu menghantam Sinta keras. Selama dua minggu ia tidak mau memegang kuas. Sketsabooknya berdebu di sudut meja.<br><br>
+Suatu sore, nenek Sinta masuk ke kamarnya dan duduk di tepi tempat tidur. "Kamu kenapa tidak melukis lagi?"<br><br>
+"Nek, kata bu guru gambarku tidak punya jiwa."<br><br>
+Nenek diam sebentar. Lalu ia berkata, "Coba kamu ingat, kenapa kamu dulu mulai melukis?"<br><br>
+Sinta berpikir. "Karena aku suka melihat warna. Aku ingin orang lain merasakan apa yang aku rasakan saat melihat matahari terbenam."<br><br>
+"Nah, itu jiwanya," kata Nenek pelan. "Bu gurumu hanya mengkritik caramu, bukan alasanmu."<br><br>
+Malam itu, Sinta membuka sketsabooknya kembali. Ia melukis matahari terbenam dengan warna-warna yang ia rasakan, bukan yang ia lihat. Tiga bulan kemudian, lukisannya memenangkan lomba seni provinsi.<br><br>
+Di bawah lukisan itu, ia menuliskan: <i>"Untuk Nenek, yang mengajariku bahwa kritik bukan akhir, tapi awal."</i>`
+  },
+  teks8: {
+    label: "Teks Bacaan untuk Soal No. 22–24",
+    isi: `<div class="teks-label">Teks Eksposisi – Dampak Kurang Tidur pada Remaja</div>
+Tidur bukan sekadar kegiatan pasif mengistirahatkan tubuh. Selama tidur, otak secara aktif memproses dan menyimpan memori, meregenerasi sel, dan memperkuat sistem imun. Bagi remaja, kebutuhan tidur bahkan lebih besar dibanding orang dewasa, yakni 8–10 jam per malam.<br><br>
+Namun, kenyataannya banyak remaja Indonesia tidur kurang dari 7 jam per malam. Survei oleh Kemenkes tahun 2022 menemukan bahwa 62% pelajar SMP dan SMA mengaku tidur larut malam akibat penggunaan gawai. Ironisnya, banyak di antara mereka merasa baik-baik saja, padahal tubuh mereka sudah masuk kondisi "hutang tidur".<br><br>
+Dampak kurang tidur pada remaja sangat serius. Secara akademis, konsentrasi menurun, kemampuan mengingat melemah, dan pengambilan keputusan terganggu. Secara emosional, remaja yang kurang tidur lebih mudah marah, cemas, dan rentan terhadap depresi. Secara fisik, sistem imun melemah sehingga tubuh lebih mudah sakit.<br><br>
+Para ahli merekomendasikan beberapa strategi untuk memperbaiki kualitas tidur remaja: mematikan gawai 30–60 menit sebelum tidur, menjaga rutinitas tidur dan bangun di jam yang sama setiap hari, serta menghindari kafein setelah pukul 15.00. Tidur yang berkualitas adalah investasi terbaik untuk kesehatan jangka panjang.<br><br>
+<i>Sumber: Kemenkes RI, Survei Kesehatan Remaja Nasional 2022</i>`
+  },
+  teks9: {
+    label: "Teks Bacaan untuk Soal No. 25–27",
+    isi: `<div class="teks-label">Teks Informasi – Mengapa Bahasa Indonesia Penting di Era Global?</div>
+Di tengah arus globalisasi yang mendorong penggunaan bahasa Inggris di hampir semua bidang, bahasa Indonesia justru semakin menunjukkan eksistensinya. Pada November 2023, bahasa Indonesia resmi diakui sebagai bahasa resmi Sidang Umum UNESCO, menjadikannya salah satu dari hanya 10 bahasa resmi organisasi tersebut.<br><br>
+Pengakuan ini bukan tanpa alasan. Bahasa Indonesia dituturkan oleh lebih dari 270 juta penduduk Indonesia, dan menjadi bahasa kedua bagi jutaan orang di Malaysia, Brunei, Timor Leste, dan sebagian Singapura. Secara total, penutur bahasa Indonesia dan Melayu di seluruh dunia mencapai sekitar 300 juta orang.<br><br>
+Di dalam negeri, bahasa Indonesia memiliki peran yang tidak tergantikan sebagai perekat kebangsaan. Dengan lebih dari 700 bahasa daerah yang tersebar di seluruh kepulauan, bahasa Indonesia menjadi jembatan komunikasi antaretnis, antardaerah, dan antargenerasi.<br><br>
+Namun, kemampuan berbahasa Indonesia yang baik dan benar justru kian tergerus. Banyak pelajar yang lebih fasih berkomunikasi dalam bahasa gaul atau bahasa campur-campur dibanding menggunakan bahasa Indonesia baku. Kondisi ini menjadi tantangan serius bagi dunia pendidikan untuk menjaga mutu penggunaan bahasa nasional.`
+  },
+  teks10: {
+    label: "Teks Bacaan untuk Soal No. 28–30",
+    isi: `<div class="teks-label">Teks Fiksi – Cerpen: Tamu di Meja Makan</div>
+Setiap Jumat malam, Mbah Putri selalu memasak lebih banyak dari biasanya. Gulai ayam, sayur lodeh, tempe goreng, dan selalu ada sambal bawang yang wanginya menguar sampai ke halaman. Dika, cucunya yang baru pulang dari pesantren, tidak mengerti untuk apa masakan sebanyak itu.<br><br>
+"Mbah masak untuk siapa? Kan cuma kita berdua."<br><br>
+Mbah Putri tersenyum tanpa menjawab. Tidak lama kemudian, satu per satu tetangga datang. Ada Pak Ridwan yang istrinya baru saja masuk rumah sakit. Ada Mbak Yuli yang anaknya belum makan sejak siang. Ada juga Mas Hendra yang sebulan ini tidak bekerja.<br><br>
+Mereka makan bersama tanpa diundang secara resmi. Tanpa harus merasa berhutang budi.<br><br>
+"Mbah tahu mereka akan datang?" tanya Dika.<br><br>
+"Tidak perlu tahu. Yang penting pintu dan masakannya sudah siap."<br><br>
+Dika terdiam melihat tawa di meja makan itu. Di zaman ketika orang sibuk menghitung kalori dan memperindah foto makanan untuk media sosial, Mbah Putrinya sibuk menghitung berapa piring yang harus disiapkan untuk orang-orang yang lapar di sekitarnya.<br><br>
+Malam itu, Dika belajar bahwa kebaikan yang paling tulus adalah yang tidak menunggu diminta.`
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+// DATA SOAL – 30 Soal sesuai Matriks Asesmen PUSMENDIK
+// Kompetensi: Pemahaman Tekstual, Inferensial, Evaluasi & Apresiasi
+// ═══════════════════════════════════════════════════════
+const soalData = [
+
+  // ─── SOAL 1–3: Teks Otak ─────────────────────────────
+  // Pemahaman Tekstual
+  {no:1,tipe:"pg",teksKey:"teks1",
+   tanya:"Istilah 'neuroplastisitas' dalam teks tersebut mengacu pada kemampuan otak untuk ....",
+   opsi:["membentuk koneksi baru antarneuron ketika belajar hal baru","memproses 70.000 pikiran dalam satu hari","mengontrol fungsi vital seperti pernapasan dan detak jantung","berkembang secara fisik hingga usia 25 tahun"],
+   jawaban:"A",
+   pembahasan:["Teks secara eksplisit menyebutkan: 'Setiap kali seseorang belajar hal baru, neuron-neuron di otak membentuk koneksi baru. Inilah yang disebut neuroplastisitas.'","Jadi neuroplastisitas adalah kemampuan otak membentuk koneksi baru saat belajar."],
+   jawabanFinal:"✅ Jawaban: A"},
+
+  // Pemahaman Tekstual – Kerangka/Struktur
+  {no:2,tipe:"pgk",teksKey:"teks1",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Informasi apa saja yang secara tersurat disebutkan dalam teks tentang cara menjaga kesehatan otak?",
+   opsi:["A. Tidur yang cukup","B. Olahraga teratur","C. Mengurangi penggunaan gawai","D. Pola makan sehat"],
+   jawaban:["A","B","D"],
+   pembahasan:["Teks menyebutkan: 'tidur yang cukup, olahraga teratur, dan pola makan sehat sangat berpengaruh pada kinerja otak' → A, B, D BENAR","Mengurangi gawai tidak disebutkan dalam teks → C SALAH"],
+   jawabanFinal:"✅ Jawaban: A, B, D"},
+
+  // Pemahaman Inferensial
+  {no:3,tipe:"bs",teksKey:"teks1",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Berdasarkan informasi dalam teks, manakah pernyataan yang tepat?",
+   pernyataan:[
+     {label:"A",teks:"Seseorang yang rajin belajar dan berlatih akan memiliki koneksi antarneuron yang lebih kuat.",jawaban:"Benar",pemb:"Teks menyatakan 'semakin sering otak digunakan, semakin kuat koneksi antarneuron' → pernyataan ini didukung teks ✓"},
+     {label:"B",teks:"Otak besar bertanggung jawab atas keseimbangan dan koordinasi gerak tubuh.",jawaban:"Salah",pemb:"Teks menyebutkan keseimbangan dan koordinasi gerak adalah fungsi otak KECIL (serebelum), bukan otak besar ✗"},
+     {label:"C",teks:"Kurang tidur berdampak negatif pada kemampuan konsentrasi seseorang.",jawaban:"Benar",pemb:"Teks menyebutkan 'kekurangan tidur dapat menurunkan kemampuan konsentrasi hingga 40%' ✓"}
+   ]},
+
+  // ─── SOAL 4–6: Puisi Ibu ─────────────────────────────
+  // Pemahaman Inferensial – Bahasa Kias
+  {no:4,tipe:"pg",teksKey:"teks2",
+   tanya:"Makna majas yang terkandung dalam larik 'kau adalah mata air yang tidak pernah kering' adalah ....",
+   opsi:["Ibu selalu menyediakan air minum bagi anak-anaknya","Ibu adalah sosok yang tak habis-habisnya memberi kasih sayang","Ibu tinggal di dekat sumber mata air pegunungan","Ibu bekerja keras mengumpulkan air untuk keluarga"],
+   jawaban:"B",
+   pembahasan:["Larik ini menggunakan majas metafora: ibu diumpamakan sebagai mata air yang tidak pernah kering.","Makna kontekstualnya adalah ibu selalu memberikan kasih sayang, perhatian, dan dukungan tanpa henti.","Ini diperkuat larik sebelumnya: 'di tengah riuh anak-anak, kau adalah mata air'."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // Evaluasi & Apresiasi – Respons Emosional
+  {no:5,tipe:"pgk",teksKey:"teks2",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Perasaan apa yang ingin ditimbulkan penulis kepada pembaca melalui puisi tersebut?",
+   opsi:["A. Rasa haru terhadap pengorbanan ibu yang tidak pernah diakui","B. Rasa bersalah karena sering mengabaikan kehadiran ibu","C. Rasa kagum terhadap keberanian ibu menghadapi kesulitan","D. Rasa syukur atas segala hal yang ibu lakukan dalam diam"],
+   jawaban:["A","B","D"],
+   pembahasan:["Bait keempat: 'betapa beratnya diam yang kau tanggung' → menggambarkan pengorbanan tak diakui → A BENAR","'Aku baru tahu hari ini' → suara tokoh yang baru menyadari → membangkitkan rasa bersalah → B BENAR","Keberanian menghadapi kesulitan tidak menjadi fokus puisi → C SALAH","'cintamu bukan untuk dinilai, melainkan untuk dihidupi' → rasa syukur atas pengorbanan diam-diam → D BENAR"],
+   jawabanFinal:"✅ Jawaban: A, B, D"},
+
+  // Pemahaman Inferensial – Kesimpulan
+  {no:6,tipe:"bs",teksKey:"teks2",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Tiga siswa berpendapat tentang puisi 'Ibu di Pagi Hari':\nAina: Puisi ini menggambarkan kerja keras ibu yang dimulai sejak sebelum fajar.\nBudi: Pesan utama puisi ini adalah agar anak-anak membantu pekerjaan rumah.\nCitra: Penulis ingin menunjukkan bahwa pengorbanan ibu sering kali tidak disadari.",
+   pernyataan:[
+     {label:"A",teks:"Pendapat Aina tepat karena larik pertama menyebutkan waktu sebelum ayam berkokok.",jawaban:"Benar",pemb:"'Sebelum ayam berkokok / tanganmu sudah merajut asap dapur' → kerja keras dimulai sebelum fajar ✓"},
+     {label:"B",teks:"Pendapat Budi tepat karena puisi berisi ajakan untuk membantu ibu.",jawaban:"Salah",pemb:"Puisi tidak berisi ajakan eksplisit. Puisi lebih berisi refleksi dan penyadaran, bukan instruksi ✗"},
+     {label:"C",teks:"Pendapat Citra tepat karena bait keempat menyuarakan kesadaran yang baru muncul.",jawaban:"Benar",pemb:"'Aku baru tahu hari ini / betapa beratnya diam yang kau tanggung' → pengorbanan ibu baru disadari ✓"}
+   ]},
+
+  // ─── SOAL 7–9: Teks Perpustakaan ─────────────────────
+  // Pemahaman Tekstual – Perbedaan dua teks
+  {no:7,tipe:"pgk",teksKey:"teks3",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Apa saja perbedaan antara Teks 1 dan Teks 2?",
+   opsi:["A. Sudut pandang penyajian informasi (optimis vs. pesimis)","B. Topik yang dibahas (perpustakaan vs. minat baca secara umum)","C. Jenis teks yang digunakan (berita vs. opini)","D. Bahasa yang digunakan (formal vs. nonformal)"],
+   jawaban:["A","B","C"],
+   pembahasan:["Teks 1 menyoroti keberhasilan (optimis), Teks 2 menyoroti masalah (pesimis/kritis) → A BENAR","Teks 1 fokus pada perpustakaan desa, Teks 2 membahas minat baca secara nasional → B BENAR","Teks 1 adalah berita/reportase, Teks 2 adalah artikel opini → C BENAR","Keduanya menggunakan bahasa formal → D SALAH"],
+   jawabanFinal:"✅ Jawaban: A, B, C"},
+
+  // Pemahaman Inferensial – Hubungan antarteks
+  {no:8,tipe:"pg",teksKey:"teks3",
+   tanya:"Hubungan yang paling tepat antara informasi pada Teks 1 dan Teks 2 adalah ....",
+   opsi:["Teks 1 membuktikan bahwa masalah yang dipaparkan Teks 2 tidak dapat diselesaikan","Teks 1 menjadi contoh nyata upaya mengatasi masalah yang dipaparkan Teks 2","Teks 2 merupakan tanggapan negatif terhadap program yang dijelaskan Teks 1","Teks 1 dan Teks 2 saling bertentangan dan tidak dapat disimpulkan bersama"],
+   jawaban:"B",
+   pembahasan:["Teks 2 memaparkan masalah rendahnya minat baca anak Indonesia.","Teks 1 menceritakan Perpustakaan Cendekia yang berhasil meningkatkan minat baca anak-anak desa.","Dengan demikian, Teks 1 adalah contoh nyata solusi dari masalah yang dipaparkan Teks 2."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // Evaluasi & Apresiasi – Kesesuaian Unsur
+  {no:9,tipe:"bs",teksKey:"teks3",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan manakah yang sesuai dengan isi kedua teks?",
+   pernyataan:[
+     {label:"A",teks:"Perpustakaan Cendekia memiliki lebih dari 2.000 koleksi buku hasil donasi.",jawaban:"Benar",pemb:"Teks 1: 'koleksinya kini mencapai lebih dari 2.000 buku yang dikumpulkan dari donasi seluruh Indonesia' ✓"},
+     {label:"B",teks:"Menurut Teks 2, akar masalah rendahnya minat baca adalah kurangnya fasilitas perpustakaan.",jawaban:"Salah",pemb:"Teks 2 justru menyatakan akar masalahnya adalah 'budaya membaca belum terbentuk dalam keluarga', bukan fasilitas ✗"},
+     {label:"C",teks:"Berdasarkan data PISA 2022 dalam Teks 2, kemampuan literasi membaca Indonesia lebih rendah dari mayoritas negara peserta.",jawaban:"Benar",pemb:"Peringkat ke-70 dari 81 negara menunjukkan Indonesia berada di bawah mayoritas negara peserta → pernyataan ini tepat ✓"}
+   ]},
+
+  // ─── SOAL 10–12: Teks Prosedur Kompos ────────────────
+  // Pemahaman Tekstual – Informasi Penting
+  {no:10,tipe:"pgk",teksKey:"teks4",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Bahan organik apa saja yang boleh digunakan sebagai bahan kompos menurut teks?",
+   opsi:["A. Sisa sayuran","B. Tulang ayam","C. Sisa buah","D. Daun kering"],
+   jawaban:["A","C","D"],
+   pembahasan:["'Sisa sayuran dan buah' disebutkan sebagai bahan utama → A & C BENAR","'Daun kering' disebutkan sebagai bahan lapisan dasar → D BENAR","Teks melarang penggunaan daging (termasuk tulang) karena menimbulkan bau → B SALAH"],
+   jawabanFinal:"✅ Jawaban: A, C, D"},
+
+  // Pemahaman Inferensial – Prediksi
+  {no:11,tipe:"pg",teksKey:"teks4",
+   tanya:"Berdasarkan teks, apa yang kemungkinan terjadi jika seseorang memasukkan sisa daging ke dalam wadah kompos?",
+   opsi:["Proses penguraian akan berlangsung lebih cepat","Kompos yang dihasilkan akan lebih subur dan bergizi","Wadah akan menimbulkan bau tidak sedap dan mengundang lalat","Kompos akan matang dalam waktu lebih singkat dari 4 minggu"],
+   jawaban:"C",
+   pembahasan:["Teks secara eksplisit menyebutkan: 'Hindari memasukkan daging ... karena dapat menimbulkan bau tidak sedap dan mengundang lalat.'","Jadi dampak yang paling sesuai adalah timbulnya bau dan kehadiran lalat."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // Pemahaman Tekstual – Menyusun Kerangka
+  {no:12,tipe:"bs",teksKey:"teks4",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Kerangka isi teks prosedur tersebut secara berurutan adalah:",
+   pernyataan:[
+     {label:"A",teks:"Pengertian kompos → Bahan yang dibutuhkan → Langkah pembuatan → Tanda kompos matang.",jawaban:"Benar",pemb:"Teks dimulai dengan pengertian, lalu bahan, langkah-langkah, dan diakhiri dengan ciri kompos matang ✓"},
+     {label:"B",teks:"Tanda kompos matang disebutkan pada langkah terakhir (langkah ke-7).",jawaban:"Benar",pemb:"Langkah ke-7: 'Tanda kompos matang: berwarna cokelat kehitaman, tidak berbau, dan teksturnya seperti tanah' ✓"},
+     {label:"C",teks:"Teks menyebutkan bahwa wadah kompos harus diletakkan di bawah sinar matahari langsung.",jawaban:"Salah",pemb:"Teks justru menyebutkan 'simpan di tempat teduh', bukan di bawah sinar matahari langsung ✗"}
+   ]},
+
+  // ─── SOAL 13–15: Cerpen Sepeda Tua ───────────────────
+  // Pemahaman Inferensial – Kesimpulan Tokoh
+  {no:13,tipe:"pg",teksKey:"teks5",
+   tanya:"Mengapa Dika akhirnya memandang sepeda tua ayahnya dengan cara yang berbeda?",
+   opsi:["Karena sepeda itu ternyata masih bisa dicat ulang","Karena ia menyadari bahwa sepeda itu menyimpan sejarah berharga keluarganya","Karena teman-temannya mengejek sepeda tersebut","Karena ayahnya marah saat Dika meremehkan sepeda itu"],
+   jawaban:"B",
+   pembahasan:["Perubahan pandangan Dika terjadi setelah Ayah menceritakan perjalanan hidup bersama sepeda itu.","Ayah menyebutkan sepeda itu sebagai 'saksi perjalanan hidup kita' → mengandung kenangan berharga keluarga.","Bukan karena teman, cat, atau kemarahan Ayah."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // Pemahaman Inferensial – Latar & Nilai
+  {no:14,tipe:"bs",teksKey:"teks5",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan manakah yang sesuai dengan pesan dan isi cerpen tersebut?",
+   pernyataan:[
+     {label:"A",teks:"Pesan utama cerita adalah bahwa penampilan luar sebuah benda tidak menentukan nilainya.",jawaban:"Benar",pemb:"Kalimat terakhir Dika: 'tidak semua yang tampak tua itu tidak berharga' mendukung pesan ini ✓"},
+     {label:"B",teks:"Ayah merasa malu menggunakan sepeda tua di depan teman-teman kantornya.",jawaban:"Salah",pemb:"Teks menyebutkan 'Ayah tidak pernah tampak malu' → pernyataan ini bertentangan dengan teks ✗"},
+     {label:"C",teks:"Dika mengubah sikapnya terhadap sepeda ayah setelah mendengar cerita tentang perjalanan hidup keluarganya.",jawaban:"Benar",pemb:"'Setelah hari itu, setiap kali teman-temannya mengejek sepeda ayahnya, Dika hanya tersenyum' → perubahan sikap terjadi setelah mendengar cerita Ayah ✓"}
+   ]},
+
+  // Evaluasi & Apresiasi – Relevansi dengan Kehidupan
+  {no:15,tipe:"pgk",teksKey:"teks5",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Nilai kehidupan yang terkandung dalam cerpen tersebut yang relevan dengan kehidupan sehari-hari adalah ....",
+   opsi:["A. Menghargai benda-benda lama yang menyimpan kenangan","B. Tidak menilai sesuatu hanya dari penampilan luarnya","C. Berani tampil beda dari orang banyak meskipun diremehkan","D. Mengumpulkan sepeda tua sebagai hobi yang berharga"],
+   jawaban:["A","B","C"],
+   pembahasan:["Ayah menyimpan sepeda karena kenangan yang tersimpan di dalamnya → A BENAR","'Tidak semua yang tampak tua itu tidak berharga' → jangan menilai dari penampilan → B BENAR","Ayah tetap menggunakan sepeda meski disorot berbeda → berani tampil beda → C BENAR","Mengumpulkan sepeda tua tidak disebutkan sebagai nilai dalam teks → D SALAH"],
+   jawabanFinal:"✅ Jawaban: A, B, C"},
+
+  // ─── SOAL 16–18: Teks Lebah Madu ─────────────────────
+  // Pemahaman Tekstual – Penggunaan Istilah
+  {no:16,tipe:"pg",teksKey:"teks6",
+   tanya:"Istilah 'penyerbuk' dalam paragraf ketiga teks tersebut bermakna ....",
+   opsi:["pemangsa alami hama pada tanaman pangan","organisme yang membantu proses pemindahan serbuk sari pada tanaman","bahan kimia yang digunakan untuk menyemprot tanaman pertanian","makhluk hidup yang hidup di dalam bunga dan mengonsumsi nektar"],
+   jawaban:"B",
+   pembahasan:["Konteks kalimat: 'lebah adalah penyerbuk utama bagi sekitar 70% tanaman pangan dunia'.","Penyerbuk adalah organisme yang membantu proses penyerbukan (pemindahan serbuk sari) dari satu bunga ke bunga lain, yang diperlukan untuk reproduksi tanaman."],
+   jawabanFinal:"✅ Jawaban: B"},
+
+  // Pemahaman Tekstual – Mengidentifikasi Objek/Latar
+  {no:17,tipe:"pgk",teksKey:"teks6",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Ancaman apa saja terhadap populasi lebah yang disebutkan dalam teks?",
+   opsi:["A. Penggunaan pestisida berlebihan","B. Hilangnya habitat lebah","C. Serangan dari predator alami seperti burung","D. Perubahan iklim"],
+   jawaban:["A","B","D"],
+   pembahasan:["Teks menyebutkan: 'akibat penggunaan pestisida berlebihan, hilangnya habitat, dan perubahan iklim' → A, B, D BENAR","Predator alami tidak disebutkan dalam teks → C SALAH"],
+   jawabanFinal:"✅ Jawaban: A, B, D"},
+
+  // Pemahaman Inferensial – Kelogisan Hubungan
+  {no:18,tipe:"bs",teksKey:"teks6",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Berdasarkan informasi dalam teks, manakah hubungan sebab-akibat yang logis?",
+   pernyataan:[
+     {label:"A",teks:"Jika populasi lebah punah, produksi buah dan sayur dunia akan terganggu secara drastis.",jawaban:"Benar",pemb:"Teks: 'tanpa lebah, produksi buah, sayur, dan biji-bijian akan anjlok drastis' → hubungan ini didukung teks ✓"},
+     {label:"B",teks:"Seekor lebah pekerja dapat menghasilkan satu botol madu dalam seumur hidupnya.",jawaban:"Salah",pemb:"Teks: 'seekor lebah pekerja hanya menghasilkan 1/12 sendok teh madu' dalam seumur hidupnya, bukan satu botol ✗"},
+     {label:"C",teks:"Larangan penggunaan pestisida tertentu merupakan salah satu upaya melindungi populasi lebah.",jawaban:"Benar",pemb:"Teks: 'berbagai negara kini mulai mengeluarkan kebijakan ... termasuk larangan penggunaan pestisida tertentu' ✓"}
+   ]},
+
+  // ─── SOAL 19–21: Cerpen Cahaya ───────────────────────
+  // Pemahaman Tekstual – Informasi Tersurat
+  {no:19,tipe:"pg",teksKey:"teks7",
+   tanya:"Apa yang menyebabkan Sinta berhenti melukis selama dua minggu?",
+   opsi:["Sketsabooknya hilang dan ia tidak bisa membeli yang baru","Ia kalah dalam perlombaan seni dan merasa putus asa","Kata-kata guru seninya yang menyatakan lukisannya tidak punya jiwa","Neneknya melarang Sinta melukis karena dianggap membuang waktu"],
+   jawaban:"C",
+   pembahasan:["Teks menyebutkan: 'guru seninya berkata, Gambarmu teknis, tapi tidak punya jiwa. Kata-kata itu menghantam Sinta keras. Selama dua minggu ia tidak mau memegang kuas.'","Jadi penyebab langsung adalah perkataan guru seninya."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // Pemahaman Inferensial – Memprediksi Peristiwa
+  {no:20,tipe:"pgk",teksKey:"teks7",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Apa yang kemungkinan terjadi jika Nenek tidak masuk ke kamar Sinta dan berbicara dengannya?",
+   opsi:["A. Sinta akan terus berhenti melukis dan menyerah pada mimpinya","B. Sinta tidak akan memahami perbedaan antara cara melukis dan alasan melukis","C. Sinta tidak akan memenangkan lomba seni provinsi","D. Guru seni Sinta akan meminta maaf atas komentarnya"],
+   jawaban:["A","B","C"],
+   pembahasan:["Tanpa percakapan dengan Nenek, tidak ada yang mendorong Sinta kembali melukis → A BENAR","Pemahaman 'jiwa melukis' datang dari Nenek → tanpa Nenek, pemahaman itu tidak muncul → B BENAR","Kemenangan lomba terjadi setelah Sinta melukis kembali dengan cara baru → tanpa Nenek, ini tidak terjadi → C BENAR","Guru seni tidak disebutkan akan meminta maaf, dan ini tidak berkaitan dengan peran Nenek → D SALAH"],
+   jawabanFinal:"✅ Jawaban: A, B, C"},
+
+  // Evaluasi & Apresiasi – Bahasa Kias & Citraan
+  {no:21,tipe:"bs",teksKey:"teks7",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan berikut tentang unsur bahasa dan gaya dalam cerpen:",
+   pernyataan:[
+     {label:"A",teks:"Kalimat 'ia melukis matahari terbenam dengan warna-warna yang ia rasakan, bukan yang ia lihat' menggambarkan bahwa Sinta mulai melukis dengan perasaan, bukan sekadar meniru kenyataan.",jawaban:"Benar",pemb:"Ungkapan ini menggambarkan pergeseran dari lukisan teknis ke lukisan yang berasal dari perasaan → menunjukkan 'jiwa' dalam karya ✓"},
+     {label:"B",teks:"Konflik dalam cerpen bersifat konflik eksternal antara Sinta dan guru seninya.",jawaban:"Salah",pemb:"Konflik utama adalah konflik internal (batin) dalam diri Sinta: antara kepercayaan diri dan keraguan akibat kritik. Guru hanya pemicunya ✗"},
+     {label:"C",teks:"Pesan yang ingin disampaikan penulis adalah bahwa kritik dapat menjadi awal dari pertumbuhan jika disikapi dengan tepat.",jawaban:"Benar",pemb:"Kalimat terakhir cerpen: 'kritik bukan akhir, tapi awal' secara langsung menyatakan pesan ini ✓"}
+   ]},
+
+  // ─── SOAL 22–24: Teks Kurang Tidur ───────────────────
+  // Pemahaman Tekstual – Fakta & Opini
+  {no:22,tipe:"pgk",teksKey:"teks8",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Pernyataan manakah yang berupa FAKTA (bukan opini) berdasarkan teks?",
+   opsi:["A. Tidur berkualitas adalah investasi terbaik untuk kesehatan jangka panjang","B. 62% pelajar SMP dan SMA mengaku tidur larut malam akibat penggunaan gawai","C. Remaja membutuhkan tidur 8–10 jam per malam","D. Mematikan gawai sebelum tidur adalah hal yang paling efektif"],
+   jawaban:["B","C"],
+   pembahasan:["Opsi B adalah data survei Kemenkes yang dapat diverifikasi → FAKTA ✓","Opsi C adalah rekomendasi medis yang terukur → FAKTA ✓","Opsi A adalah pernyataan penilaian subjektif ('terbaik') → OPINI","Opsi D mengklaim paling efektif tanpa data pendukung → OPINI"],
+   jawabanFinal:"✅ Jawaban: B, C"},
+
+  // Pemahaman Inferensial – Menyimpulkan
+  {no:23,tipe:"pg",teksKey:"teks8",
+   tanya:"Simpulan yang paling tepat dari isi teks tersebut adalah ....",
+   opsi:["Remaja Indonesia harus segera menghentikan penggunaan gawai secara total","Kurang tidur hanya berdampak pada kinerja akademis, bukan pada kondisi emosional","Kualitas tidur remaja berpengaruh besar pada kesehatan fisik, mental, dan prestasi belajar","Semua remaja yang tidur larut malam pasti mengalami gangguan kesehatan serius"],
+   jawaban:"C",
+   pembahasan:["Teks membahas dampak kurang tidur pada tiga aspek: akademis, emosional, dan fisik.","Teks juga memberikan strategi untuk memperbaiki kualitas tidur, bukan melarang gawai total.","Simpulan C mencakup ketiga aspek yang dibahas dalam teks dan bersifat seimbang."],
+   jawabanFinal:"✅ Jawaban: C"},
+
+  // Evaluasi & Apresiasi – Kesesuaian & Keakuratan
+  {no:24,tipe:"bs",teksKey:"teks8",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan manakah yang sesuai dengan informasi dalam teks?",
+   pernyataan:[
+     {label:"A",teks:"Kondisi 'hutang tidur' berarti tubuh terasa sangat mengantuk dan langsung menunjukkan gejala serius.",jawaban:"Salah",pemb:"Teks menyebutkan banyak remaja 'merasa baik-baik saja' padahal sudah masuk kondisi hutang tidur → gejalanya tidak selalu langsung terasa ✗"},
+     {label:"B",teks:"Mengonsumsi kafein setelah pukul 15.00 dapat mengganggu kualitas tidur malam remaja.",jawaban:"Benar",pemb:"Teks merekomendasikan 'menghindari kafein setelah pukul 15.00' → artinya kafein setelah jam itu berpengaruh negatif pada tidur ✓"},
+     {label:"C",teks:"Selama tidur, otak secara aktif bekerja memproses memori dan meregenerasi sel.",jawaban:"Benar",pemb:"Teks: 'Selama tidur, otak secara aktif memproses dan menyimpan memori, meregenerasi sel, dan memperkuat sistem imun' ✓"}
+   ]},
+
+  // ─── SOAL 25–27: Teks Bahasa Indonesia ───────────────
+  // Pemahaman Tekstual – Identifikasi Informasi Penting
+  {no:25,tipe:"pg",teksKey:"teks9",
+   tanya:"Kerangka isi yang paling tepat berdasarkan teks tersebut adalah ....",
+   opsi:[
+     "A. Pengakuan UNESCO → Penutur Bahasa Indonesia → Peran sebagai perekat kebangsaan → Tantangan mutu penggunaan bahasa",
+     "B. Tantangan mutu bahasa → Penutur Bahasa Indonesia → Pengakuan UNESCO → Peran perekat kebangsaan",
+     "C. Peran perekat kebangsaan → Pengakuan UNESCO → Penutur Bahasa Indonesia → Tantangan mutu",
+     "D. Penutur Bahasa Indonesia → Pengakuan UNESCO → Tantangan → Peran perekat kebangsaan"
+   ],
+   jawaban:"A",
+   pembahasan:["Par.1: Pengakuan UNESCO","Par.2: Jumlah penutur bahasa Indonesia","Par.3: Peran bahasa Indonesia sebagai perekat kebangsaan","Par.4: Tantangan mutu penggunaan bahasa → Kerangka A paling sesuai urutan paragraf"],
+   jawabanFinal:"✅ Jawaban: A"},
+
+  // Pemahaman Inferensial – Menjelaskan Hubungan
+  {no:26,tipe:"pgk",teksKey:"teks9",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Mengapa keberadaan bahasa Indonesia sebagai 'perekat kebangsaan' sangat penting bagi Indonesia?",
+   opsi:["A. Karena Indonesia memiliki lebih dari 700 bahasa daerah yang perlu dijembatani","B. Karena bahasa Indonesia diakui sebagai bahasa resmi UNESCO","C. Karena bahasa Indonesia menjadi alat komunikasi antaretnis dan antardaerah","D. Karena bahasa gaul menggantikan penggunaan bahasa Indonesia baku"],
+   jawaban:["A","C"],
+   pembahasan:["'Dengan lebih dari 700 bahasa daerah ... bahasa Indonesia menjadi jembatan komunikasi antaretnis' → A & C BENAR, keduanya merujuk pada alasan yang sama dari teks","Pengakuan UNESCO berkaitan dengan eksistensi global, bukan peran perekat kebangsaan → B SALAH","Bahasa gaul merupakan tantangan, bukan alasan pentingnya peran perekat → D SALAH"],
+   jawabanFinal:"✅ Jawaban: A, C"},
+
+  // Evaluasi & Apresiasi – Menilai Relevansi
+  {no:27,tipe:"bs",teksKey:"teks9",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan manakah yang sesuai dengan informasi dalam teks?",
+   pernyataan:[
+     {label:"A",teks:"Bahasa Indonesia adalah satu-satunya bahasa resmi dalam sidang UNESCO.",jawaban:"Salah",pemb:"Teks menyebutkan bahasa Indonesia menjadi 'salah satu dari hanya 10 bahasa resmi' UNESCO, bukan satu-satunya ✗"},
+     {label:"B",teks:"Kemampuan berbahasa Indonesia yang baik di kalangan pelajar justru semakin meningkat.",jawaban:"Salah",pemb:"Teks menyebutkan kemampuan berbahasa Indonesia baku 'kian tergerus', bukan meningkat ✗"},
+     {label:"C",teks:"Bahasa Indonesia dan bahasa Melayu memiliki kedekatan sehingga dituturkan oleh sekitar 300 juta orang secara total.",jawaban:"Benar",pemb:"Teks: 'penutur bahasa Indonesia dan Melayu di seluruh dunia mencapai sekitar 300 juta orang' ✓"}
+   ]},
+
+  // ─── SOAL 28–30: Cerpen Warung Mbah Putri ────────────
+  // Pemahaman Inferensial – Ide Pokok & Nilai
+  {no:28,tipe:"pg",teksKey:"teks10",
+   tanya:"Ide pokok cerita yang paling tepat adalah ....",
+   opsi:["Kebaikan yang tulus tidak menunggu diminta dan selalu siap memberi","Warung makan tradisional lebih ramai dibanding warung modern","Mbah Putri adalah nenek yang pandai memasak berbagai masakan Jawa","Media sosial membuat orang lebih sibuk dengan penampilan daripada ketulusan"],
+   jawaban:"A",
+   pembahasan:["Seluruh cerita mengarah pada kalimat penutup: 'kebaikan yang paling tulus adalah yang tidak menunggu diminta.'","Ini adalah ide pokok cerita: ketulusan dalam berbagi tanpa menunggu permintaan.","Pilihan lain terlalu sempit atau tidak mencerminkan keseluruhan isi cerita."],
+   jawabanFinal:"✅ Jawaban: A"},
+
+  // Evaluasi & Apresiasi – Respons Emosional terhadap Teks Fiksi
+  {no:29,tipe:"pgk",teksKey:"teks10",
+   instruksi:"Pilih semua jawaban yang BENAR! Jawaban benar lebih dari satu.",
+   tanya:"Dari sudut pandang Dika, pelajaran apa saja yang ia dapat setelah mengamati Mbah Putrinya?",
+   opsi:["A. Ketulusan dalam membantu sesama tidak perlu diumumkan atau diperlihatkan","B. Memasak masakan Jawa yang enak adalah cara terbaik mendapatkan pelanggan setia","C. Sebagai manajer, ia harus lebih memperhatikan kebutuhan orang-orang di sekitarnya","D. Tradisi gotong royong dalam masyarakat lebih bermakna dari kebiasaan modern"],
+   jawaban:["A","C","D"],
+   pembahasan:["Mbah Putri memasak tanpa mengumumkan atau mengundang resmi → ketulusan tanpa publisitas → A BENAR","Fokus cerita bukan pada kualitas masakan tetapi pada sikap ketulusan → B SALAH","'Dika ... mulai mencatat nama-nama anak buahnya satu per satu' → ia belajar untuk lebih memperhatikan → C BENAR","Kontras antara perilaku Mbah Putri yang gotong royong dan gaya hidup modern Dika menjadi pelajaran → D BENAR"],
+   jawabanFinal:"✅ Jawaban: A, C, D"},
+
+  // Pemahaman Inferensial – Kesimpulan tentang Tokoh
+  {no:30,tipe:"bs",teksKey:"teks10",
+   instruksi:"Tentukan BENAR atau SALAH untuk setiap pernyataan berikut!",
+   tanya:"Pernyataan manakah tentang tokoh dan peristiwa dalam cerpen yang tepat?",
+   pernyataan:[
+     {label:"A",teks:"Mbah Putri sengaja memasak banyak setiap Jumat malam karena tahu tetangganya sedang kesusahan.",jawaban:"Salah",pemb:"Teks menyebutkan: 'Tidak perlu tahu. Yang penting pintu dan masakannya sudah siap' → Mbah Putri tidak perlu tahu kondisi tetangga, ia selalu siap ✗"},
+     {label:"B",teks:"Dika awalnya tidak mengerti mengapa Mbah Putrinya memasak lebih banyak dari biasanya.",jawaban:"Benar",pemb:"Teks: 'Dika, cucunya ... tidak mengerti untuk apa masakan sebanyak itu' → kebingungan Dika tersurat jelas ✓"},
+     {label:"C",teks:"Kunjungan ke warung Mbah Putri membuat Dika merefleksikan cara ia memperlakukan orang-orang di sekitarnya.",jawaban:"Benar",pemb:"Setelah mengamati Mbah Putri, Dika teringat anak buahnya dan mulai mencatat nama-nama mereka → refleksi terhadap sikap dirinya ✓"}
+   ]}
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let current = 0;
+let answers = new Array(soalData.length).fill(null);
+let submitted = false;
+let timeLeft = 75 * 60;
+let timerInterval;
+
+// ═══════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s = String(timeLeft%60).padStart(2,'0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+    if(timeLeft <= 300) document.getElementById('timer').classList.add('urgent');
+    if(timeLeft <= 0) { clearInterval(timerInterval); submitAll(); }
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATOR
+// ═══════════════════════════════════════════════════════
+function buildNavigator() {
+  const grid = document.getElementById('nav-grid');
+  let html = '';
+  soalData.forEach((s,i) => {
+    const cls = s.tipe==='pgk'?'pgk':s.tipe==='bs'?'bs-type':'';
+    html += `<button class="nav-btn ${cls}" id="nav-${i}" onclick="goTo(${i})">${i+1}</button>`;
+  });
+  grid.innerHTML = html;
+}
+
+function updateNavigator() {
+  const done = soalData.filter((s,i)=>isAnswered(s,answers[i])).length;
+  document.getElementById('progress-text').textContent = `Soal ${current+1} dari ${soalData.length}`;
+  document.getElementById('answered-count').textContent = `${done} dijawab`;
+  const pct = ((current+1)/soalData.length)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  soalData.forEach((s,i) => {
+    const btn = document.getElementById(`nav-${i}`);
+    btn.classList.remove('answered','active');
+    if(i===current) btn.classList.add('active');
+    else if(isAnswered(s,answers[i])) btn.classList.add('answered');
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER SOAL
+// ═══════════════════════════════════════════════════════
+function goTo(idx) {
+  current = idx;
+  renderSoal();
+  updateNavigator();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderSoal() {
+  const s = soalData[current];
+  const card = document.getElementById('soal-card');
+  const teks = teksData[s.teksKey];
+  const tipeBadge = {pg:'🔵 PG Biasa',pgk:'🟡 PG Kompleks',bs:'🟢 Benar/Salah'};
+  const tipeClass = {pg:'tipe-pg',pgk:'tipe-pgk',bs:'tipe-bs'};
+
+  let html = `<div class="soal-meta">
+    <span class="soal-num">No. ${s.no}</span>
+    <span class="tipe-badge ${tipeClass[s.tipe]}">${tipeBadge[s.tipe]}</span>
+  </div>`;
+
+  if(teks) {
+    html += `<div class="teks-box">
+      <div style="font-size:10px;color:#059669;font-weight:700;margin-bottom:6px">${teks.label}</div>
+      ${teks.isi}
+    </div>`;
+  }
+
+  if(s.instruksi) html += `<div class="instruksi">⚠️ ${s.instruksi}</div>`;
+  if(s.tanya) html += `<div class="pertanyaan">${s.tanya.replace(/\n/g,'<br>')}</div>`;
+
+  if(s.tipe==='pg') {
+    const labels=['A','B','C','D'];
+    html += `<div class="options">`;
+    s.opsi.forEach((o,i) => {
+      const lbl=labels[i], sel=answers[current]===lbl;
+      html += `<button class="option-btn ${sel?'selected':''} ${submitted?'disabled':''}" onclick="selectPG('${lbl}')">
+        <span class="opt-label">${lbl}</span><span>${o}</span></button>`;
+    });
+    html += `</div>`;
+  } else if(s.tipe==='pgk') {
+    const labels=['A','B','C','D'];
+    const curAns=answers[current]||[];
+    html += `<div class="options">`;
+    s.opsi.forEach((o,i) => {
+      const lbl=labels[i], sel=curAns.includes(lbl);
+      html += `<button class="option-btn pgk-opt ${sel?'selected':''} ${submitted?'disabled':''}" onclick="selectPGK('${lbl}')">
+        <span class="opt-label">${sel?'✓':lbl}</span><span>${o}</span></button>`;
+    });
+    html += `</div>`;
+  } else if(s.tipe==='bs') {
+    const curAns=answers[current]||{};
+    html += `<table class="bs-table"><thead><tr><th>#</th><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr></thead><tbody>`;
+    s.pernyataan.forEach(p => {
+      const v=curAns[p.label]||'';
+      const dis=submitted?'disabled':'';
+      html += `<tr><td class="bs-label">${p.label}</td>
+        <td>${p.teks}</td>
+        <td><div class="bs-radio benar"><input type="radio" name="bs-${current}-${p.label}" id="bs-${p.label}-B" value="Benar" ${v==='Benar'?'checked':''} ${dis} onchange="selectBS('${p.label}','Benar')"><label for="bs-${p.label}-B">✓</label></div></td>
+        <td><div class="bs-radio salah"><input type="radio" name="bs-${current}-${p.label}" id="bs-${p.label}-S" value="Salah" ${v==='Salah'?'checked':''} ${dis} onchange="selectBS('${p.label}','Salah')"><label for="bs-${p.label}-S">✗</label></div></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if(submitted) html += renderPembahasan(s);
+  card.innerHTML = html;
+
+  const actions = document.getElementById('actions');
+  let actHtml = '';
+  if(!submitted) {
+    actHtml += `<button class="btn btn-outline" onclick="goTo(${Math.max(0,current-1)})" ${current===0?'disabled':''}>← Sebelumnya</button>`;
+    actHtml += `<button class="btn btn-primary" onclick="goTo(${Math.min(soalData.length-1,current+1)})" ${current===soalData.length-1?'disabled':''}>Selanjutnya →</button>`;
+    actHtml += `<button class="btn btn-accent" onclick="confirmSubmit()" style="margin-left:auto">🏁 Kumpulkan</button>`;
+  } else {
+    actHtml += `<button class="btn btn-outline" onclick="goTo(${Math.max(0,current-1)})" ${current===0?'disabled':''}>← Sebelumnya</button>`;
+    actHtml += `<button class="btn btn-primary" onclick="goTo(${Math.min(soalData.length-1,current+1)})" ${current===soalData.length-1?'disabled':''}>Selanjutnya →</button>`;
+  }
+  actions.innerHTML = actHtml;
+}
+
+function renderPembahasan(s) {
+  let html = `<div class="pembahasan show"><div class="pemb-header">💡 Pembahasan</div>`;
+  if(s.tipe!=='bs') {
+    if(s.pembahasan) s.pembahasan.forEach(l => { html += `<div class="step">${l}</div>`; });
+    if(s.jawabanFinal) html += `<div class="jawaban-final">${s.jawabanFinal}</div>`;
+  } else {
+    s.pernyataan.forEach(p => {
+      const jwb = p.jawaban.toLowerCase();
+      const cls = jwb==='benar' ? 'benar' : 'salah';
+      html += `<div class="bs-pemb-row"><span class="bs-pemb-label">${p.label}.</span><span class="bs-pemb-jawaban ${cls}">${p.jawaban.toUpperCase()}</span>${p.pemb}</div>`;
+    });
+  }
+  html += `</div>`;
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════
+// ANSWER SELECTION
+// ═══════════════════════════════════════════════════════
+function selectPG(lbl) {
+  if(submitted) return;
+  answers[current] = lbl;
+  updateNavigator(); renderSoal();
+}
+function selectPGK(lbl) {
+  if(submitted) return;
+  if(!answers[current]) answers[current] = [];
+  const arr = answers[current];
+  const idx = arr.indexOf(lbl);
+  if(idx>-1) arr.splice(idx,1); else arr.push(lbl);
+  if(arr.length===0) answers[current]=null;
+  updateNavigator(); renderSoal();
+}
+function selectBS(pLabel, val) {
+  if(submitted) return;
+  if(!answers[current]) answers[current]={};
+  answers[current][pLabel] = val;
+  const s = soalData[current];
+  const allAnswered = s.pernyataan.every(p => answers[current][p.label]);
+  answers[current]._complete = allAnswered;
+  updateNavigator();
+}
+
+// ═══════════════════════════════════════════════════════
+// SUBMIT & SCORE
+// ═══════════════════════════════════════════════════════
+function confirmSubmit() {
+  const done = soalData.filter((s,i)=>isAnswered(s,answers[i])).length;
+  const unanswered = soalData.length - done;
+  if(unanswered>0 && !confirm(`Masih ada ${unanswered} soal yang belum dijawab.\nYakin ingin mengumpulkan?`)) return;
+  submitAll();
+}
+
+function isAnswered(s, a) {
+  if(!a) return false;
+  if(s.tipe==='pg') return typeof a === 'string';
+  if(s.tipe==='pgk') return Array.isArray(a) && a.length > 0;
+  if(s.tipe==='bs') return s.pernyataan.every(p => a[p.label]);
+  return false;
+}
+function isCorrect(s, a) {
+  if(!isAnswered(s,a)) return false;
+  if(s.tipe==='pg') return a === s.jawaban;
+  if(s.tipe==='pgk') { const sort=arr=>[...arr].sort().join(','); return sort(a)===sort(s.jawaban); }
+  if(s.tipe==='bs') return s.pernyataan.every(p => a[p.label] === p.jawaban);
+  return false;
+}
+function calculateScore() {
+  let correct=0, skip=0, wrong=0;
+  soalData.forEach((s,i) => {
+    const a=answers[i];
+    if(!isAnswered(s,a)) skip++;
+    else if(isCorrect(s,a)) correct++;
+    else wrong++;
+  });
+  return {correct, wrong, skip};
+}
+
+// ═══════════════════════════════════════════════════════
+// DONUT CHART
+// ═══════════════════════════════════════════════════════
+function buildDonutChart(correct, wrong, skip, total) {
+  const r = 70, cx = 90, cy = 90;
+  const circ = 2 * Math.PI * r;
+
+  const pctCorrect = correct / total;
+  const pctWrong = wrong / total;
+  const pctSkip = skip / total;
+
+  const segCorrect = circ * pctCorrect;
+  const segWrong = circ * pctWrong;
+  const segSkip = circ * pctSkip;
+
+  // offset: start from 0 (top after rotate(-90deg))
+  const offCorrect = 0;
+  const offWrong = circ - segCorrect;
+  const offSkip = circ - segCorrect - segWrong;
+
+  const score = Math.round((correct/total)*100);
+
+  let segments = '';
+
+  // Background circle
+  segments += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="22"/>`;
+
+  // Skip (grey) - draw first (bottom layer)
+  if(pctSkip > 0) {
+    segments += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="22"
+      stroke-dasharray="${segSkip} ${circ - segSkip}"
+      stroke-dashoffset="${-offSkip}" stroke-linecap="butt"/>`;
+  }
+
+  // Wrong (red)
+  if(pctWrong > 0) {
+    segments += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ef4444" stroke-width="22"
+      stroke-dasharray="${segWrong} ${circ - segWrong}"
+      stroke-dashoffset="${-offWrong}" stroke-linecap="butt"/>`;
+  }
+
+  // Correct (green) - on top
+  if(pctCorrect > 0) {
+    segments += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#059669" stroke-width="22"
+      stroke-dasharray="${segCorrect} ${circ - segCorrect}"
+      stroke-dashoffset="${offCorrect}" stroke-linecap="butt"/>`;
+  }
+
+  return `
+  <div class="donut-wrap">
+    <div class="donut-title">Laporan Skor</div>
+    <div class="donut-svg-wrap">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        ${segments}
+      </svg>
+      <div class="donut-center">
+        <div class="donut-center-pct">${score}</div>
+        <div class="donut-center-lbl">/ 100</div>
+      </div>
+    </div>
+    <div class="donut-legend">
+      <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#059669;border-radius:3px"></div> Benar: <b style="color:#059669">${correct}</b></div>
+      <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#ef4444;border-radius:3px"></div> Salah: <b style="color:#ef4444">${wrong}</b></div>
+      <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#cbd5e1;border-radius:3px"></div> Belum Dijawab: <b style="color:#64748b">${skip}</b></div>
+    </div>
+    <div style="margin-top:6px;font-size:12px;color:var(--muted)">Total Soal: <b>${total}</b></div>
+  </div>`;
+}
+
+function submitAll() {
+  clearInterval(timerInterval);
+  submitted = true;
+  document.getElementById('soal-area').style.display='none';
+  document.getElementById('nav-grid').parentElement.style.display='none';
+
+  const {correct,wrong,skip} = calculateScore();
+  const score = Math.round((correct/soalData.length)*100);
+
+  let emoji,predikat,pc;
+  if(score>=90){emoji='🏆';predikat='Luar Biasa!';pc='#065f46';}
+  else if(score>=75){emoji='🌟';predikat='Sangat Bagus!';pc='#1d4ed8';}
+  else if(score>=60){emoji='👍';predikat='Cukup Baik';pc='#b45309';}
+  else if(score>=40){emoji='📚';predikat='Perlu Belajar Lagi';pc='#dc2626';}
+  else{emoji='💪';predikat='Jangan Menyerah!';pc='#7c3aed';}
+
+  const rs = document.getElementById('result-screen');
+  rs.style.display='block';
+  rs.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-title">Latihan Selesai!</div>
+    <div class="result-sub">TKA Bahasa Indonesia SMP – 30 Soal</div>
+    <div class="score-big">${score}</div>
+    <div class="score-label">dari 100 poin</div>
+    <span class="predikat" style="background:${pc}20;color:${pc};border:2px solid ${pc}40">${predikat}</span>
+
+    ${buildDonutChart(correct, wrong, skip, soalData.length)}
+
+    <div class="stats-grid">
+      <div class="stat-box correct-box"><div class="stat-num">${correct}</div><div class="stat-lbl">✅ Benar</div></div>
+      <div class="stat-box wrong-box"><div class="stat-num">${wrong}</div><div class="stat-lbl">❌ Salah</div></div>
+      <div class="stat-box skip-box"><div class="stat-num">${skip}</div><div class="stat-lbl">⏭ Dilewati</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="showReview()">📋 Lihat Pembahasan</button>
+      <button class="btn btn-accent" onclick="location.reload()">🔄 Ulangi Latihan</button>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showReview() {
+  const rev = document.getElementById('review-section');
+  rev.style.display='block';
+  let html=`<h2 style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px">📋 Review Pembahasan Lengkap</h2>`;
+  soalData.forEach((s,i) => {
+    const a=answers[i];
+    let status='skip';
+    if(isAnswered(s,a)) status=isCorrect(s,a)?'correct':'wrong';
+    const tipeBadge={pg:'PG Biasa',pgk:'PG Kompleks',bs:'Benar/Salah'};
+    html+=`<div class="review-item ${status}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="soal-num">No. ${s.no}</span>
+        <span class="tipe-badge tipe-${s.tipe}" style="font-size:10px">${tipeBadge[s.tipe]}</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:700;color:${status==='correct'?'var(--emerald)':status==='wrong'?'var(--red)':'var(--muted)'}">
+          ${status==='correct'?'✅ Benar':status==='wrong'?'❌ Salah':'⏭ Dilewati'}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${s.tanya?s.tanya.replace(/\n/g,'<br>'):''}</div>
+      ${renderPembahasan(s)}
+    </div>`;
+  });
+  rev.innerHTML=html;
+  rev.scrollIntoView({behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildNavigator();
+updateNavigator();
+renderSoal();
+startTimer();
+</script>
+</body>
+</html>
